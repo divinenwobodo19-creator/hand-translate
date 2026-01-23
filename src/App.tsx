@@ -6,6 +6,7 @@ import TrainerPanel from './components/TrainerPanel'
 import { AppState, Settings } from './types'
 import Landing from './components/Landing'
 import HelpPanel from './components/HelpPanel'
+import Onboarding from './components/Onboarding'
 import { Camera, CameraOff, Settings as SettingsIcon, FlipHorizontal, Trash2, Volume2, RefreshCw } from 'lucide-react'
 
 function speak(text: string) {
@@ -42,6 +43,8 @@ export default function App() {
     trainingStatus: null,
     datasetStats: {},
     showLanding: true,
+    showOnboarding: false,
+    ambientLight: 0,
   })
 
   const [settingsOpen, setSettingsOpen] = useState(false)
@@ -73,7 +76,7 @@ export default function App() {
       {state.showLanding && (
         <div className="fixed inset-0 z-40">
           <Landing
-            onStart={() => setState(s => ({ ...s, showLanding: false, cameraActive: true }))}
+            onStart={() => setState(s => ({ ...s, showLanding: false, cameraActive: true, showOnboarding: true, settings: { ...s.settings, useTrainedModel: false, recognitionMode: 'gestures' } }))}
             onOpenSettings={() => setSettingsOpen(true)}
             onOpenTrainer={() => setTrainerOpen(true)}
           />
@@ -186,6 +189,16 @@ export default function App() {
       <SettingsPanel open={settingsOpen} settings={state.settings} onClose={() => setSettingsOpen(false)} onChange={setSettings} />
       <TrainerPanel open={trainerOpen} state={state} setState={updateState} onClose={() => setTrainerOpen(false)} />
       <HelpPanel open={helpOpen} onClose={() => setHelpOpen(false)} />
+      {state.showOnboarding && (
+        <div className="fixed inset-0 z-50">
+          <Onboarding
+            state={state}
+            setState={updateState}
+            setSettings={setSettings}
+            onClose={() => setState(s => ({ ...s, showOnboarding: false }))}
+          />
+        </div>
+      )}
     </div>
   )
 }

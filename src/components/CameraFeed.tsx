@@ -20,6 +20,7 @@ export default function CameraFeed({ state, setState }: Props) {
   const stable = useMemo(() => new StableGesture(500), [])
   const noHandsSinceRef = useRef<number | null>(null)
   const seqBufferRef = useRef<number[][]>([])
+  const lightCanvasRef = useRef<HTMLCanvasElement | null>(null)
 
   useEffect(() => {
     if (!state.cameraActive) {
@@ -55,6 +56,9 @@ export default function CameraFeed({ state, setState }: Props) {
       const video = videoRef.current!
       video.srcObject = stream
       await video.play()
+      lightCanvasRef.current = document.createElement('canvas')
+      lightCanvasRef.current.width = 32
+      lightCanvasRef.current.height = 24
       handsRef.current = await loadHands()
       handsRef.current.onResults(onResults)
       setState(s => ({ ...s, loadingCamera: false }))
@@ -93,6 +97,7 @@ export default function CameraFeed({ state, setState }: Props) {
       if (video) video.srcObject = null
     }
     handsRef.current = null
+    lightCanvasRef.current = null
     setState(s => ({ ...s, isProcessing: false, handsDetected: 0 }))
   }
 
@@ -128,6 +133,21 @@ export default function CameraFeed({ state, setState }: Props) {
     const w = video.videoWidth
     const h = video.videoHeight
     clearCanvas(ctx, w, h)
+    if (lightCanvasRef.current) {
+      const lc = lightCanvasRef.current
+      const lctx = lc.getContext('2d')!
+      lctx.drawImage(video, 0, 0, lc.width, lc.height)
+      const img = lctx.getImageData(0, 0, lc.width, lc.height)
+      let sum = 0
+      for (let i = 0; i < img.data.length; i += 4) {
+        const r = img.data[i]
+        const g = img.data[i + 1]
+        const b = img.data[i + 2]
+        sum += 0.2126 * r + 0.7152 * g + 0.0722 * b
+      }
+      const mean = sum / (img.data.length / 4)
+      setState(s => ({ ...s, ambientLight: mean }))
+    }
 
     const hands: HandResult[] = []
     if (results.multiHandLandmarks) {

@@ -72,6 +72,8 @@ export type AppState = {
   trainingStatus: string | null
   datasetStats: Record<string, { frame: number; seq: number }>
   showLanding?: boolean
+  showOnboarding?: boolean
+  ambientLight?: number
 }
 
 export type Landmark = { x: number; y: number; z: number }

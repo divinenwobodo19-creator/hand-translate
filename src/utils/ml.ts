@@ -325,3 +325,84 @@ export async function predictSequence(buffer: number[][]) {
   const label = datasetSeq.labels[bestI]
   return { gesture: label, confidence: bestV }
 }
+
+function r(n: number, s: number) {
+  return n + (Math.random() - 0.5) * s
+}
+
+function proto(label: string, h: number) {
+  if (label === 'Open Palm') {
+    return [r(175, 5), r(175, 5), r(175, 5), r(175, 5), r(175, 5), r(0.9, 0.08), r(0.95, 0.08), r(1.0, 0.08), r(1.05, 0.08), r(0.85, 0.08), r(0.35, 0.06), r(0.35, 0.06), r(0.35, 0.06), r(0.02, 0.02), h]
+  }
+  if (label === 'Fist') {
+    return [r(60, 8), r(60, 8), r(60, 8), r(60, 8), r(60, 8), r(0.2, 0.05), r(0.22, 0.05), r(0.24, 0.05), r(0.26, 0.05), r(0.25, 0.05), r(0.05, 0.03), r(0.04, 0.03), r(0.03, 0.03), r(-0.02, 0.02), h]
+  }
+  if (label === 'Peace') {
+    return [r(80, 10), r(170, 6), r(170, 6), r(70, 10), r(65, 10), r(0.9, 0.08), r(0.95, 0.08), r(0.35, 0.06), r(0.3, 0.06), r(0.4, 0.06), r(0.38, 0.06), r(0.15, 0.05), r(0.12, 0.05), r(0.01, 0.02), h]
+  }
+  if (label === 'Pointing') {
+    return [r(80, 10), r(170, 6), r(70, 10), r(65, 10), r(60, 10), r(1.0, 0.08), r(0.35, 0.06), r(0.3, 0.06), r(0.25, 0.06), r(0.4, 0.06), r(0.1, 0.05), r(0.08, 0.04), r(0.06, 0.04), r(0.01, 0.02), h]
+  }
+  if (label === 'Rock') {
+    return [r(80, 10), r(165, 8), r(70, 10), r(65, 10), r(160, 8), r(0.95, 0.08), r(0.35, 0.06), r(0.3, 0.06), r(0.95, 0.08), r(0.42, 0.06), r(0.11, 0.05), r(0.26, 0.05), r(0.38, 0.05), r(0.01, 0.02), h]
+  }
+  if (label === 'OK') {
+    return [r(160, 8), r(70, 10), r(170, 6), r(170, 6), r(170, 6), r(0.5, 0.06), r(0.9, 0.08), r(0.95, 0.08), r(1.0, 0.08), r(0.55, 0.06), r(0.20, 0.05), r(0.25, 0.05), r(0.30, 0.05), r(0.02, 0.02), h]
+  }
+  if (label === 'Thumbs Up') {
+    return [r(170, 6), r(70, 10), r(70, 10), r(70, 10), r(70, 10), r(0.45, 0.06), r(0.3, 0.06), r(0.28, 0.06), r(0.26, 0.06), r(0.9, 0.08), r(0.06, 0.03), r(0.05, 0.03), r(0.04, 0.03), r(0.01, 0.02), h]
+  }
+  if (label === 'Thumbs Down') {
+    return [r(60, 8), r(70, 10), r(70, 10), r(70, 10), r(70, 10), r(0.25, 0.05), r(0.3, 0.06), r(0.28, 0.06), r(0.26, 0.06), r(0.4, 0.06), r(0.06, 0.03), r(0.05, 0.03), r(0.04, 0.03), r(-0.02, 0.02), h]
+  }
+  return [r(80, 10), r(80, 10), r(80, 10), r(80, 10), r(80, 10), r(0.5, 0.1), r(0.5, 0.1), r(0.5, 0.1), r(0.5, 0.1), r(0.5, 0.1), r(0.2, 0.06), r(0.2, 0.06), r(0.2, 0.06), r(0.0, 0.02), h]
+}
+
+export function seedDemoDataset(n = 36) {
+  const labels = dataset.labels
+  inputSize = 15
+  for (const l of labels) {
+    const arr: number[][] = []
+    for (let i = 0; i < n; i++) {
+      const h = Math.random() > 0.5 ? 1 : 0
+      arr.push(proto(l, h))
+    }
+    dataset.samples[l] = arr
+  }
+  return true
+}
+
+export async function trainDemo() {
+  const res = await train()
+  return res
+}
+
+export function seedDemoSequenceDataset(n = 12, window = 16) {
+  const labels = datasetSeq.labels
+  inputSize = 15
+  for (const l of labels) {
+    const seqs: number[][][] = []
+    for (let i = 0; i < n; i++) {
+      const h = Math.random() > 0.5 ? 1 : 0
+      const base = proto(l, h)
+      const seq: number[][] = []
+      for (let t = 0; t < window; t++) {
+        const drift = (t - window / 2) / window
+        const frame = base.map((v, idx) => {
+          const noise = (Math.random() - 0.5) * 0.02
+          const vary = idx < 5 ? drift * 0.05 : idx < 10 ? drift * 0.02 : drift * 0.01
+          return v + noise + vary
+        })
+        seq.push(frame)
+      }
+      seqs.push(seq)
+    }
+    datasetSeq.samples[l] = seqs
+  }
+  return true
+}
+
+export async function trainDemoSequence() {
+  const res = await trainSequence()
+  return res
+}
