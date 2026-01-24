@@ -68,6 +68,10 @@ export default function SettingsPanel({ open, settings, onClose, onChange }: Pro
             <input type="checkbox" checked={settings.useTrainedModel} onChange={e => onChange({ useTrainedModel: e.target.checked })} />
             Use trained model
           </label>
+          <label className="flex items-center gap-2">
+            <input type="checkbox" checked={settings.demoMode || false} onChange={e => onChange({ demoMode: e.target.checked })} />
+            Demo mode
+          </label>
         </div>
         <label className="block">Language
           <select value={settings.language} onChange={e => onChange({ language: e.target.value as any })} className="w-full bg-neutral-700 p-2 rounded">

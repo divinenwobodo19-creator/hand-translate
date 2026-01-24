@@ -239,6 +239,23 @@ export async function loadModel() {
   }
 }
 
+export async function saveSequenceModel() {
+  if (!modelSeq) return false
+  const tf = await loadTF()
+  await modelSeq.save('indexeddb://hand-sequence-model')
+  return true
+}
+
+export async function loadSequenceModel() {
+  const tf = await loadTF()
+  try {
+    modelSeq = await tf.loadLayersModel('indexeddb://hand-sequence-model')
+    return true
+  } catch {
+    return false
+  }
+}
+
 export function setLabels(labels: string[]) {
   dataset.labels = labels
   dataset.samples = {}
@@ -331,6 +348,21 @@ function r(n: number, s: number) {
 }
 
 function proto(label: string, h: number) {
+  if (label === 'HELLO') {
+    return [r(120, 10), r(160, 8), r(90, 10), r(85, 10), r(150, 8), r(0.75, 0.06), r(0.88, 0.06), r(0.64, 0.05), r(0.55, 0.05), r(0.6, 0.05), r(0.22, 0.05), r(0.28, 0.05), r(0.26, 0.05), r(0.01, 0.02), h]
+  }
+  if (label === 'PLEASE') {
+    return [r(140, 10), r(150, 8), r(150, 8), r(150, 8), r(140, 10), r(0.7, 0.06), r(0.7, 0.06), r(0.7, 0.06), r(0.7, 0.06), r(0.66, 0.05), r(0.3, 0.05), r(0.3, 0.05), r(0.3, 0.05), r(0.02, 0.02), h]
+  }
+  if (label === 'THANK YOU') {
+    return [r(150, 10), r(120, 10), r(120, 10), r(120, 10), r(120, 10), r(0.6, 0.05), r(0.55, 0.05), r(0.5, 0.05), r(0.45, 0.05), r(0.8, 0.06), r(0.2, 0.05), r(0.18, 0.05), r(0.16, 0.05), r(0.01, 0.02), h]
+  }
+  if (label === 'YES') {
+    return [r(80, 8), r(80, 8), r(80, 8), r(80, 8), r(80, 8), r(0.4, 0.05), r(0.4, 0.05), r(0.4, 0.05), r(0.4, 0.05), r(0.4, 0.05), r(0.1, 0.04), r(0.1, 0.04), r(0.1, 0.04), r(0.0, 0.02), h]
+  }
+  if (label === 'NO') {
+    return [r(90, 8), r(90, 8), r(70, 8), r(70, 8), r(70, 8), r(0.5, 0.06), r(0.5, 0.06), r(0.3, 0.05), r(0.3, 0.05), r(0.3, 0.05), r(0.15, 0.04), r(0.12, 0.04), r(0.1, 0.04), r(0.0, 0.02), h]
+  }
   if (label === 'Open Palm') {
     return [r(175, 5), r(175, 5), r(175, 5), r(175, 5), r(175, 5), r(0.9, 0.08), r(0.95, 0.08), r(1.0, 0.08), r(1.05, 0.08), r(0.85, 0.08), r(0.35, 0.06), r(0.35, 0.06), r(0.35, 0.06), r(0.02, 0.02), h]
   }

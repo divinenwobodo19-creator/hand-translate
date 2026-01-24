@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { AppState, Settings } from '../types'
-import { seedDemoDataset, trainDemo, isModelReady, seedDemoSequenceDataset, trainDemoSequence, isSequenceModelReady } from '../utils/ml'
+import { seedDemoDataset, trainDemo, isModelReady, seedDemoSequenceDataset, trainDemoSequence, isSequenceModelReady, setLabels } from '../utils/ml'
 
 type Props = {
   state: AppState
@@ -122,6 +122,21 @@ export default function Onboarding({ state, setState, setSettings, onClose }: Pr
                   aria-label="Train sequence demo"
                 >
                   Train Sequence Demo
+                </button>
+                <button
+                  className="px-3 py-2 rounded bg-blue-700"
+                  onClick={async () => {
+                    setState(s => ({ ...s, trainingStatus: 'Loading starter words pack…' }))
+                    setLabels(['HELLO', 'PLEASE', 'THANK YOU', 'YES', 'NO'])
+                    seedDemoSequenceDataset(16, state.settings.seqWindow || 16)
+                    const res = await trainDemoSequence()
+                    setState(s => ({ ...s, trainingStatus: res.message || null, modelReady: isSequenceModelReady() || s.modelReady }))
+                    setSettings({ useTrainedModel: true, recognitionMode: 'signs' })
+                    onClose()
+                  }}
+                  aria-label="Load starter words pack"
+                >
+                  Load Starter Words Pack
                 </button>
               </div>
             </div>

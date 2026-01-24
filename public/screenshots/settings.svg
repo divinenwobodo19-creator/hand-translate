@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720">
+<rect x="0" y="0" width="1280" height="720" fill="#0b1220"/>
+<rect x="820" y="60" width="400" height="600" rx="12" fill="#1f2937"/>
+<text x="850" y="110" fill="#ffffff" font-size="28" font-family="Segoe UI, Arial">Settings</text>
+<rect x="850" y="150" width="340" height="56" rx="8" fill="#374151"/>
+<text x="870" y="186" fill="#e5e7eb" font-size="20" font-family="Segoe UI, Arial">Recognition Mode: Gestures / Signs</text>
+<rect x="850" y="230" width="340" height="56" rx="8" fill="#374151"/>
+<text x="870" y="266" fill="#e5e7eb" font-size="20" font-family="Segoe UI, Arial">Use Trained Model: On/Off</text>
+<rect x="850" y="310" width="340" height="56" rx="8" fill="#374151"/>
+<text x="870" y="346" fill="#e5e7eb" font-size="20" font-family="Segoe UI, Arial">Voice: On/Off</text>
+<rect x="850" y="390" width="340" height="56" rx="8" fill="#374151"/>
+<text x="870" y="426" fill="#e5e7eb" font-size="20" font-family="Segoe UI, Arial">Camera Facing: Front / Back</text>
+<rect x="100" y="120" width="680" height="480" rx="12" fill="#111827"/>
+<text x="130" y="160" fill="#ffffff" font-size="24" font-family="Segoe UI, Arial">Live Preview</text>
+<rect x="130" y="190" width="620" height="380" rx="8" fill="#0f172a"/>
+</svg>

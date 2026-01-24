@@ -21,6 +21,8 @@ export default function CameraFeed({ state, setState }: Props) {
   const noHandsSinceRef = useRef<number | null>(null)
   const seqBufferRef = useRef<number[][]>([])
   const lightCanvasRef = useRef<HTMLCanvasElement | null>(null)
+  const fpsCountRef = useRef<number>(0)
+  const lastFpsTsRef = useRef<number>(performance.now())
 
   useEffect(() => {
     if (!state.cameraActive) {
@@ -105,11 +107,18 @@ export default function CameraFeed({ state, setState }: Props) {
     const video = videoRef.current
     if (!video || !handsRef.current) return
     const process = async () => {
+      const now = performance.now()
       frameIndexRef.current = (frameIndexRef.current + 1) % 1_000_000
       const skip = state.settings.frameSkip
       if (frameIndexRef.current % skip === 0) {
         setState(s => ({ ...s, isProcessing: true }))
         await handsRef.current.send({ image: video })
+        fpsCountRef.current += 1
+      }
+      if (now - lastFpsTsRef.current >= 1000) {
+        setState(s => ({ ...s, fps: fpsCountRef.current }))
+        fpsCountRef.current = 0
+        lastFpsTsRef.current = now
       }
       rafRef.current = requestAnimationFrame(process)
     }

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import CameraFeed from './components/CameraFeed'
 import Sidebar from './components/Sidebar'
 import SettingsPanel from './components/SettingsPanel'
@@ -8,6 +8,7 @@ import Landing from './components/Landing'
 import HelpPanel from './components/HelpPanel'
 import Onboarding from './components/Onboarding'
 import { Camera, CameraOff, Settings as SettingsIcon, FlipHorizontal, Trash2, Volume2, RefreshCw } from 'lucide-react'
+import { loadModel, loadSequenceModel, isModelReady, isSequenceModelReady } from './utils/ml'
 
 function speak(text: string) {
   const u = new SpeechSynthesisUtterance(text)
@@ -36,6 +37,7 @@ export default function App() {
       recognitionMode: 'gestures',
       seqWindow: 16,
       cameraFacing: 'user',
+      demoMode: false,
     },
     error: null,
     loadingCamera: false,
@@ -45,6 +47,8 @@ export default function App() {
     showLanding: true,
     showOnboarding: false,
     ambientLight: 0,
+    spelledText: '',
+    useSpelling: true,
   })
 
   const [settingsOpen, setSettingsOpen] = useState(false)
@@ -58,6 +62,26 @@ export default function App() {
   const updateState = (updater: (s: AppState) => AppState) => setState(prev => updater(prev))
   const setSettings = (partial: Partial<Settings>) => setState(s => ({ ...s, settings: { ...s.settings, ...partial } }))
 
+  const lastSpellCharRef = useRef<string | null>(null)
+  const lastSpellTimeRef = useRef<number>(0)
+  useEffect(() => {
+    if (!state.useSpelling) return
+    if (state.settings.recognitionMode !== 'signs') return
+    const g = state.currentGesture
+    const c = state.gestureConfidence
+    if (!g || c < state.settings.threshold / 100) return
+    if (!/^[A-Z]$/.test(g)) return
+    const now = performance.now()
+    const lastC = lastSpellCharRef.current
+    const lastT = lastSpellTimeRef.current
+    const dwellMs = 900
+    if (g !== lastC || now - lastT >= dwellMs) {
+      lastSpellCharRef.current = g
+      lastSpellTimeRef.current = now
+      setState(s => ({ ...s, spelledText: (s.spelledText || '') + g }))
+    }
+  }, [state.currentGesture, state.gestureConfidence, state.settings.recognitionMode, state.settings.threshold, state.useSpelling])
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'c') setState(s => ({ ...s, cameraActive: !s.cameraActive }))
@@ -66,11 +90,41 @@ export default function App() {
       else if (e.key === 't') setTrainerOpen(true)
       else if (e.key === 'h') setHelpOpen(true)
       else if (e.key === 'v') setSettings({ voiceOn: !state.settings.voiceOn })
+      else if (e.key === 'Backspace') setState(s => ({ ...s, spelledText: (s.spelledText || '').slice(0, -1) }))
+      else if (e.key === ' ') setState(s => ({ ...s, spelledText: (s.spelledText || '') + ' ' }))
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state.settings.mirror, state.settings.voiceOn])
+  useEffect(() => {
+    const applyDemo = async () => {
+      if (!state.settings.demoMode) return
+      setState(s => ({ ...s, trainingStatus: 'Loading demo mode…' }))
+      let seqOk = false
+      let frameOk = false
+      try {
+        seqOk = await loadSequenceModel()
+      } catch {}
+      try {
+        frameOk = await loadModel()
+      } catch {}
+      const useSeq = seqOk && isSequenceModelReady()
+      const useFrame = !useSeq && frameOk && isModelReady()
+      if (useSeq) {
+        setState(s => ({ ...s, modelReady: true }))
+        setSettings({ useTrainedModel: true, recognitionMode: 'signs', threshold: 70, frameSkip: 2 })
+      } else if (useFrame) {
+        setState(s => ({ ...s, modelReady: true }))
+        setSettings({ useTrainedModel: true, recognitionMode: 'gestures', threshold: 70, frameSkip: 2 })
+      } else {
+        setSettings({ useTrainedModel: false, recognitionMode: 'gestures', threshold: 70, frameSkip: 2 })
+      }
+      setState(s => ({ ...s, trainingStatus: null }))
+    }
+    applyDemo()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state.settings.demoMode])
   return (
     <div className="min-h-screen flex flex-col">
       {state.showLanding && (
@@ -114,8 +168,34 @@ export default function App() {
             <div>Mode: {state.settings.recognitionMode === 'signs' ? 'Sign Language' : 'Gestures'}</div>
             <div>Model: {state.modelReady ? 'Ready' : 'Not trained'}</div>
             <div>Hands: {state.handsDetected}</div>
+            <div>FPS: {Math.round(state.fps || 0)}</div>
             {state.settings.recognitionMode === 'signs' && <div>Seq window: {state.settings.seqWindow}</div>}
           </div>
+          <div className="absolute right-4 top-4 bg-neutral-800/70 backdrop-blur rounded px-3 py-2 text-xs w-48">
+            <div>Confidence</div>
+            <div className="h-2 bg-neutral-700 rounded mt-1">
+              <div
+                className="h-2 bg-green-600 rounded"
+                style={{ width: `${Math.min(100, Math.round((state.gestureConfidence || 0) * 100))}%` }}
+                aria-label="Confidence gauge"
+              />
+            </div>
+            <div className="mt-1 text-xs">Threshold {state.settings.threshold}%</div>
+          </div>
+          {state.settings.recognitionMode === 'signs' && (
+            <div className="absolute inset-x-0 top-4 flex justify-center">
+              <div className="max-w-2xl w-full mx-auto bg-neutral-800/70 backdrop-blur rounded px-4 py-3 text-center">
+                <div className="text-3xl font-bold tracking-wide">{state.spelledText || ''}</div>
+                <div className="mt-1 text-xs text-neutral-300">
+                  {(() => {
+                    const last = state.gestureHistory.slice(0, 5)
+                    const avg = last.length ? Math.round((last.reduce((a, b) => a + b.confidence, 0) / last.length) * 100) : Math.round(state.gestureConfidence * 100)
+                    return `Avg confidence (last 5): ${avg}%`
+                  })()}
+                </div>
+              </div>
+            </div>
+          )}
           <CameraFeed state={state} setState={updateState} />
         </div>
         <aside className="md:col-span-1 border-l border-neutral-800">
@@ -173,6 +253,24 @@ export default function App() {
             <Trash2 size={18} />
             Clear History
           </button>
+          {state.settings.recognitionMode === 'signs' && (
+            <>
+              <button
+                className="px-3 py-2 rounded bg-neutral-800 flex items-center gap-2"
+                onClick={() => setState(s => ({ ...s, spelledText: (s.spelledText || '').slice(0, -1) }))}
+                aria-label="Backspace spelled text"
+              >
+                Backspace
+              </button>
+              <button
+                className="px-3 py-2 rounded bg-neutral-800 flex items-center gap-2"
+                onClick={() => setState(s => ({ ...s, spelledText: '' }))}
+                aria-label="Clear spelled text"
+              >
+                Clear Text
+              </button>
+            </>
+          )}
 
           <button
             className={`px-3 py-2 rounded ${state.settings.voiceOn ? 'bg-green-700' : 'bg-neutral-800'} flex items-center gap-2`}

@@ -31,6 +31,18 @@ export default function HelpPanel({ open, onClose }: Props) {
           <h3 className="font-semibold">PWA Install</h3>
           <p className="text-sm text-neutral-300">Open the site over HTTPS and use Add to Home Screen. The app works offline for previously loaded assets.</p>
         </div>
+        <div className="space-y-2">
+          <h3 className="font-semibold">Keyboard Shortcuts</h3>
+          <p className="text-sm text-neutral-300">c: camera on/off • m: mirror • s: settings • t: trainer • h: help • v: voice • Backspace: delete last letter • Space: add space</p>
+        </div>
+        <div className="space-y-2">
+          <h3 className="font-semibold">Privacy & Data</h3>
+          <p className="text-sm text-neutral-300">Processing runs on-device. Camera frames are not uploaded. Models and datasets can be saved locally in your browser storage.</p>
+        </div>
+        <div className="space-y-2">
+          <h3 className="font-semibold">Demo Mode</h3>
+          <p className="text-sm text-neutral-300">Enable Demo mode in Settings to auto-load saved models and use reliable defaults for a quick presentation.</p>
+        </div>
       </div>
     </div>
   )

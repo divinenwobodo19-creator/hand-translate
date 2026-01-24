@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720">
+<rect x="0" y="0" width="1280" height="720" fill="#0b1220"/>
+<rect x="884" y="60" width="296" height="600" rx="12" fill="#1f2937"/>
+<text x="904" y="110" fill="#ffffff" font-size="28" font-family="Segoe UI, Arial">Trainer</text>
+<rect x="904" y="140" width="256" height="44" rx="8" fill="#374151"/>
+<text x="924" y="168" fill="#e5e7eb" font-size="18" font-family="Segoe UI, Arial">Select Label</text>
+<rect x="904" y="196" width="256" height="40" rx="6" fill="#111827"/>
+<text x="924" y="222" fill="#ffffff" font-size="18" font-family="Segoe UI, Arial">Start Collect</text>
+<rect x="904" y="240" width="256" height="40" rx="6" fill="#111827"/>
+<text x="924" y="266" fill="#ffffff" font-size="18" font-family="Segoe UI, Arial">Stop</text>
+<rect x="904" y="284" width="256" height="40" rx="6" fill="#166534"/>
+<text x="924" y="310" fill="#ffffff" font-size="18" font-family="Segoe UI, Arial">Train</text>
+<rect x="904" y="328" width="256" height="40" rx="6" fill="#166534"/>
+<text x="924" y="354" fill="#ffffff" font-size="18" font-family="Segoe UI, Arial">Train Sequence</text>
+<rect x="904" y="372" width="256" height="40" rx="6" fill="#374151"/>
+<text x="924" y="398" fill="#e5e7eb" font-size="18" font-family="Segoe UI, Arial">Save / Load</text>
+<rect x="904" y="416" width="256" height="40" rx="6" fill="#374151"/>
+<text x="924" y="442" fill="#e5e7eb" font-size="18" font-family="Segoe UI, Arial">Export / Import</text>
+<rect x="100" y="120" width="760" height="480" rx="12" fill="#111827"/>
+<text x="130" y="160" fill="#ffffff" font-size="24" font-family="Segoe UI, Arial">Samples</text>
+<rect x="130" y="190" width="720" height="24" rx="4" fill="#374151"/>
+<rect x="130" y="220" width="720" height="24" rx="4" fill="#374151"/>
+<rect x="130" y="250" width="720" height="24" rx="4" fill="#374151"/>
+<rect x="130" y="280" width="720" height="24" rx="4" fill="#374151"/>
+</svg>

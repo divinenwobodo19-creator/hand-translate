@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { AppState, Label } from '../types'
-import { getDetailedStats, startCollect, stopCollect, train, isModelReady, saveModel, loadModel, setLabels, startSequenceCollect, stopSequenceCollect, trainSequence, exportDataset, importDataset, clearLabel } from '../utils/ml'
+import { getDetailedStats, startCollect, stopCollect, train, isModelReady, saveModel, loadModel, setLabels, startSequenceCollect, stopSequenceCollect, trainSequence, exportDataset, importDataset, clearLabel, saveSequenceModel, loadSequenceModel, isSequenceModelReady } from '../utils/ml'
 import { loadTF } from '../utils/tfLoader'
 
 type Props = {
@@ -84,6 +84,14 @@ export default function TrainerPanel({ open, onClose, state, setState }: Props) 
     const ok = await loadModel()
     setState(s => ({ ...s, trainingStatus: ok ? 'Model loaded' : 'No saved model', modelReady: isModelReady() }))
   }
+  async function onSaveSeq() {
+    const ok = await saveSequenceModel()
+    setState(s => ({ ...s, trainingStatus: ok ? 'Sequence model saved' : 'No sequence model to save' }))
+  }
+  async function onLoadSeq() {
+    const ok = await loadSequenceModel()
+    setState(s => ({ ...s, trainingStatus: ok ? 'Sequence model loaded' : 'No saved sequence model', modelReady: isSequenceModelReady() || s.modelReady }))
+  }
   return (
     <div
       aria-hidden={!open}
@@ -129,6 +137,8 @@ export default function TrainerPanel({ open, onClose, state, setState }: Props) 
             <button className="px-3 py-2 rounded bg-neutral-800" onClick={onStartSeqCollect} aria-label="Start sequence collect">Start Seq Collect</button>
             <button className="px-3 py-2 rounded bg-neutral-800" onClick={onStopSeqCollect} aria-label="Stop sequence collect">Stop Seq</button>
             <button className="px-3 py-2 rounded bg-green-700" onClick={onTrainSeq} aria-label="Train sequence model">Train Sequence</button>
+            <button className="px-3 py-2 rounded bg-neutral-800" onClick={onSaveSeq} aria-label="Save sequence model">Save Seq</button>
+            <button className="px-3 py-2 rounded bg-neutral-800" onClick={onLoadSeq} aria-label="Load sequence model">Load Seq</button>
           </div>
           <div className="flex items-center gap-2">
             <button

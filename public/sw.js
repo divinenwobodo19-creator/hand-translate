@@ -1,8 +1,8 @@
-const CACHE_NAME = 'hand-translate-v1';
+const CACHE_NAME = 'hand-translate-v2';
 const APP_SHELL = [
-  '/',
-  '/index.html',
-  '/src/main.tsx',
+  './',
+  'index.html',
+  'manifest.webmanifest',
 ];
 
 self.addEventListener('install', (event) => {
@@ -21,14 +21,25 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   const { request } = event;
+  if (request.method !== 'GET') return;
+  const url = new URL(request.url);
+  const sameOrigin = url.origin === self.location.origin;
   event.respondWith(
-    caches.match(request).then((cached) => {
+    (async () => {
+      const cached = await caches.match(request);
       if (cached) return cached;
-      return fetch(request).then((response) => {
-        const copy = response.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+      try {
+        const response = await fetch(request);
+        if (sameOrigin && response && response.status === 200 && response.type === 'basic') {
+          const copy = response.clone();
+          const cache = await caches.open(CACHE_NAME);
+          await cache.put(request, copy);
+        }
         return response;
-      }).catch(() => cached);
-    })
+      } catch (err) {
+        if (cached) return cached;
+        throw err;
+      }
+    })()
   );
 });

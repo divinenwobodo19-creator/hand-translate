@@ -35,6 +35,11 @@ export type SignLabel =
   | 'X'
   | 'Y'
   | 'Z'
+  | 'HELLO'
+  | 'PLEASE'
+  | 'THANK YOU'
+  | 'YES'
+  | 'NO'
 
 export type Label = GestureName | SignLabel
 
@@ -56,6 +61,7 @@ export type Settings = {
   recognitionMode: 'gestures' | 'signs'
   seqWindow: number
   cameraFacing: 'user' | 'environment'
+  demoMode?: boolean
 }
 
 export type AppState = {
@@ -74,6 +80,9 @@ export type AppState = {
   showLanding?: boolean
   showOnboarding?: boolean
   ambientLight?: number
+  spelledText?: string
+  useSpelling?: boolean
+  fps?: number
 }
 
 export type Landmark = { x: number; y: number; z: number }
