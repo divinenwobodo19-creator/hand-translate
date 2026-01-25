@@ -4,7 +4,7 @@ import { loadHands } from '../utils/mediapipeLoader'
 import { drawLandmarks, drawSkeleton, clearCanvas, drawLandmarksSquares, drawHalo } from '../utils/draw'
 import { classifyGesture } from '../utils/gesture'
 import { StableGesture } from '../utils/stableGesture'
-import { collectFromHand, isModelReady, predict, collectSequenceFrame, isSequenceModelReady, predictSequence, extractFeatures } from '../utils/ml'
+import { collectFromHand, isModelReady, predict, collectSequenceFrame, isSequenceModelReady, predictSequence, extractFeatures, generateDemoFeature } from '../utils/ml'
 
 type Props = {
   state: AppState
@@ -23,6 +23,8 @@ export default function CameraFeed({ state, setState }: Props) {
   const lightCanvasRef = useRef<HTMLCanvasElement | null>(null)
   const fpsCountRef = useRef<number>(0)
   const lastFpsTsRef = useRef<number>(performance.now())
+  const demoIdxRef = useRef<number>(0)
+  const demoLabels = useMemo(() => ['HELLO', 'PLEASE', 'THANK YOU', 'YES', 'NO'], [])
 
   useEffect(() => {
     if (!state.cameraActive) {
@@ -215,6 +217,29 @@ export default function CameraFeed({ state, setState }: Props) {
         ctx.fillStyle = 'rgba(255,255,255,0.8)'
         ctx.font = '16px system-ui'
         ctx.fillText('Low visibility. Improve lighting or background contrast.', 12, h - 20)
+      }
+      if (state.settings.demoMode && isSequenceModelReady()) {
+        const idx = demoIdxRef.current % demoLabels.length
+        const f = generateDemoFeature(demoLabels[idx])
+        demoIdxRef.current++
+        const buf = seqBufferRef.current
+        buf.push(f)
+        const w2 = state.settings.seqWindow || 16
+        while (buf.length > w2) buf.shift()
+        if (buf.length === w2) {
+          const r = await predictSequence(buf)
+          if (r.gesture && r.confidence > (state.settings.threshold / 100)) {
+            setState(s => {
+              const historyItem: GestureHistoryItem = {
+                gesture: r.gesture!,
+                timestamp: Date.now(),
+                confidence: Math.round(r.confidence * 100) / 100,
+              }
+              const newHistory = [historyItem, ...s.gestureHistory].slice(0, 10)
+              return { ...s, currentGesture: r.gesture!, gestureConfidence: r.confidence, gestureHistory: newHistory }
+            })
+          }
+        }
       }
     } else {
       noHandsSinceRef.current = null

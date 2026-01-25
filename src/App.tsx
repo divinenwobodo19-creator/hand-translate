@@ -8,7 +8,8 @@ import Landing from './components/Landing'
 import HelpPanel from './components/HelpPanel'
 import Onboarding from './components/Onboarding'
 import { Camera, CameraOff, Settings as SettingsIcon, FlipHorizontal, Trash2, Volume2, RefreshCw } from 'lucide-react'
-import { loadModel, loadSequenceModel, isModelReady, isSequenceModelReady } from './utils/ml'
+import { loadModel, loadSequenceModel, isModelReady, isSequenceModelReady, seedDemoSequenceDataset, trainDemoSequence, setLabels } from './utils/ml'
+import { loadTF } from './utils/tfLoader'
 
 function speak(text: string) {
   const u = new SpeechSynthesisUtterance(text)
@@ -118,7 +119,16 @@ export default function App() {
         setState(s => ({ ...s, modelReady: true }))
         setSettings({ useTrainedModel: true, recognitionMode: 'gestures', threshold: 70, frameSkip: 2 })
       } else {
-        setSettings({ useTrainedModel: false, recognitionMode: 'gestures', threshold: 70, frameSkip: 2 })
+        try {
+          await loadTF()
+          setLabels(['HELLO', 'PLEASE', 'THANK YOU', 'YES', 'NO'])
+          seedDemoSequenceDataset(16, state.settings.seqWindow || 16)
+          await trainDemoSequence()
+          setState(s => ({ ...s, modelReady: true }))
+          setSettings({ useTrainedModel: true, recognitionMode: 'signs', threshold: 70, frameSkip: 2 })
+        } catch {
+          setSettings({ useTrainedModel: false, recognitionMode: 'gestures', threshold: 70, frameSkip: 2 })
+        }
       }
       setState(s => ({ ...s, trainingStatus: null }))
     }
