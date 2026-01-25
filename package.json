@@ -11,7 +11,10 @@
     "typecheck": "tsc --noEmit",
     "gen:icons": "node scripts/gen-icons.mjs",
     "vendor:fetch": "node scripts/fetch-vendor.mjs",
-    "mobile:android:sync": "npm run build && npx cap copy android && npx cap sync android"
+    "mobile:android:sync": "npm run build && npx cap copy android && npx cap sync android",
+    "mobile:android:build:debug": "node scripts/build-android.mjs debug",
+    "mobile:android:build:release": "node scripts/build-android.mjs release",
+    "mobile:ios:build": "node scripts/build-ios.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.0.1",
