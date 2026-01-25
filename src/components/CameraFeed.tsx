@@ -46,23 +46,57 @@ export default function CameraFeed({ state, setState }: Props) {
     canvas.height = h
   }, [videoRef.current?.videoWidth, videoRef.current?.videoHeight])
 
+  async function tryNativeGetUserMedia(camera: 'front' | 'back') {
+    try {
+      const w = window as any
+      if (!w.navigator?.mediaDevices?.getUserMedia && w.cordova?.plugins?.iosrtc?.registerGlobals) {
+        w.cordova.plugins.iosrtc.registerGlobals()
+      }
+      const has = !!(navigator as any)?.mediaDevices?.getUserMedia
+      if (!has) return null
+      const stream = await (navigator as any).mediaDevices.getUserMedia({
+        video: {
+          facingMode: camera === 'front' ? 'user' : 'environment',
+          width: { ideal: 640 },
+          height: { ideal: 480 },
+        },
+        audio: false,
+      })
+      return stream
+    } catch {
+      return null
+    }
+  }
+
   async function start() {
     setState(s => ({ ...s, loadingCamera: true, error: null }))
     const isSecure = (window as any).isSecureContext
     const hasMedia = !!(navigator as any)?.mediaDevices?.getUserMedia
     if (!hasMedia) {
-      const msg = !isSecure && location.hostname !== 'localhost'
-        ? 'Camera API unavailable in non-secure context. Open via HTTPS or localhost.'
-        : 'Camera API unavailable on this device/browser.'
-      setState(s => ({
-        ...s,
-        loadingCamera: false,
-        error: msg,
-        cameraActive: false,
-        settings: { ...s.settings, demoMode: true },
-        trainingStatus: 'Demo mode enabled (no camera)',
-      }))
-      return
+      const streamNative = await tryNativeGetUserMedia(state.settings.cameraFacing === 'user' ? 'front' : 'back')
+      if (streamNative) {
+        const video = videoRef.current!
+          ; (video as any).srcObject = streamNative
+        await video.play()
+        handsRef.current = await loadHands()
+        handsRef.current.onResults(onResults)
+        setState(s => ({ ...s, loadingCamera: false, error: null }))
+        loop()
+        return
+      } else {
+        const msg = !isSecure && location.hostname !== 'localhost'
+          ? 'Camera API unavailable in non-secure context. Open via HTTPS or localhost.'
+          : 'Camera API unavailable on this device/browser.'
+        setState(s => ({
+          ...s,
+          loadingCamera: false,
+          error: msg,
+          cameraActive: false,
+          settings: { ...s.settings, demoMode: true },
+          trainingStatus: 'Demo mode enabled (no camera)',
+        }))
+        return
+      }
     }
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
@@ -103,7 +137,18 @@ export default function CameraFeed({ state, setState }: Props) {
         setState(s => ({ ...s, loadingCamera: false, error: null, settings: { ...s.settings, cameraFacing: alt } }))
         loop()
       } catch (e2: any) {
-        setState(s => ({ ...s, loadingCamera: false, error: e2?.message || e?.message || 'Camera access failed' }))
+        const streamNative = await tryNativeGetUserMedia(state.settings.cameraFacing === 'user' ? 'front' : 'back')
+        if (streamNative) {
+          const video = videoRef.current!
+            ; (video as any).srcObject = streamNative
+          await video.play()
+          handsRef.current = await loadHands()
+          handsRef.current.onResults(onResults)
+          setState(s => ({ ...s, loadingCamera: false, error: null }))
+          loop()
+        } else {
+          setState(s => ({ ...s, loadingCamera: false, error: e2?.message || e?.message || 'Camera access failed' }))
+        }
       }
     }
   }

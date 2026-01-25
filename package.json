@@ -9,23 +9,29 @@
     "preview": "vite preview",
     "lint": "echo \"no lint configured\"",
     "typecheck": "tsc --noEmit",
-    "gen:icons": "node scripts/gen-icons.mjs"
+    "gen:icons": "node scripts/gen-icons.mjs",
+    "vendor:fetch": "node scripts/fetch-vendor.mjs",
+    "mobile:android:sync": "npm run build && npx cap copy android && npx cap sync android"
   },
   "dependencies": {
+    "@capacitor/android": "^8.0.1",
+    "@capacitor/core": "^8.0.1",
+    "@capacitor/ios": "^8.0.1",
+    "cordova-plugin-iosrtc": "^8.0.4",
     "lucide-react": "^0.475.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },
   "devDependencies": {
+    "@capacitor/cli": "^8.0.1",
     "@types/react": "^18.2.46",
     "@types/react-dom": "^18.2.18",
     "@vitejs/plugin-react": "^4.3.2",
     "autoprefixer": "^10.4.16",
     "postcss": "^8.4.32",
+    "sharp": "^0.33.3",
     "tailwindcss": "^3.4.10",
     "typescript": "^5.5.4",
-    "vite": "^7.3.1",
-    "sharp": "^0.33.3"
+    "vite": "^7.3.1"
   }
 }
-
