@@ -46,6 +46,22 @@ export default function CameraFeed({ state, setState }: Props) {
 
   async function start() {
     setState(s => ({ ...s, loadingCamera: true, error: null }))
+    const isSecure = (window as any).isSecureContext
+    const hasMedia = !!(navigator as any)?.mediaDevices?.getUserMedia
+    if (!hasMedia) {
+      const msg = !isSecure && location.hostname !== 'localhost'
+        ? 'Camera API unavailable in non-secure context. Open via HTTPS or localhost.'
+        : 'Camera API unavailable on this device/browser.'
+      setState(s => ({
+        ...s,
+        loadingCamera: false,
+        error: msg,
+        cameraActive: false,
+        settings: { ...s.settings, demoMode: true },
+        trainingStatus: 'Demo mode enabled (no camera)',
+      }))
+      return
+    }
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
         video: {
